@@ -1,0 +1,24 @@
+# OPTIONAL GPU override. Only use this on a machine with an NVIDIA GPU. It is layered on top of
+# docker-compose.yml, so nobody without a GPU is affected:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm tracker --input data/my_video.mp4
+#
+# Host requirements: a recent NVIDIA driver plus
+#   - Linux:   NVIDIA Container Toolkit
+#   - Windows: Docker Desktop with the WSL2 backend
+# Quick host check:  docker run --rm --gpus all ubuntu nvidia-smi
+# The log should then say "detector device: 0".
+services:
+  tracker:
+    image: mot-tracker:gpu
+    build:
+      args:
+        TORCH_VARIANT: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

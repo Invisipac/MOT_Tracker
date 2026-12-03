@@ -1,0 +1,20 @@
+# Default: CPU-only image, works on any machine (with or without a GPU).
+#
+#   mkdir -p data outputs && cp my_video.mp4 data/
+#   docker compose run --rm tracker --input data/my_video.mp4 --output outputs/result.mp4
+#
+# For an NVIDIA GPU, add the override file (see docker-compose.gpu.yml):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm tracker --input data/my_video.mp4
+services:
+  tracker:
+    image: mot-tracker:cpu
+    build:
+      context: .
+      args:
+        TORCH_VARIANT: cpu
+    volumes:
+      - ./data:/app/data:ro
+      - ./outputs:/app/outputs
+      - yolo_cache:/root/.config/Ultralytics   # keeps downloaded weights between runs
+volumes:
+  yolo_cache:
